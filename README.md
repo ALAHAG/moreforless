@@ -16,8 +16,11 @@ php artisan serve
 
 Requires PHP 8.3+ and Node 20.19+/22.12+ (Tailwind v4 and Vite 8 will not run on older Node).
 
-Admin panel: `/admin` — `admin@moreforless.com.au` / `password`.
-Override with `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` before seeding. **Change this before deploying.**
+Admin panel: `/admin` — `admin@moreforless.com.au` / `password` locally (created by
+`DatabaseSeeder`; override with `ADMIN_EMAIL` / `ADMIN_PASSWORD` before seeding).
+
+On a deployed site use `php artisan user:admin` instead — see step 8. Never ship
+the development password.
 
 ### Serving
 
@@ -190,6 +193,22 @@ local-disk default:
 |---|---|
 | `database file does not exist … /var/www/html/database/database.sqlite` | `DB_CONNECTION` unset — Laravel defaults to sqlite |
 | Images 404 at `https://your-app/storage/...` | `MEDIA_DISK` unset — the public disk builds URLs as `APP_URL/storage/...`; S3 would produce a bucket URL |
+
+### 8. Create the administrator
+
+`SiteContentSeeder` seeds content only — it creates **no user**. Create the first
+administrator explicitly:
+
+```sh
+php artisan user:admin --email=you@example.com --name="Your Name"
+```
+
+Omitting `--password` generates a strong one and prints it once. Pass
+`--password=...` to choose your own (minimum 12 characters). Running it against
+an existing email promotes that user to administrator and resets their password,
+keeping their name.
+
+Further accounts are added in the panel under **Settings → Users**.
 
 ## Deploying anywhere with a persistent disk
 

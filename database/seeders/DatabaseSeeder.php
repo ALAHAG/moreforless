@@ -24,15 +24,17 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        User::updateOrCreate(
+        $admin = User::updateOrCreate(
             ['email' => env('ADMIN_EMAIL', 'admin@moreforless.com.au')],
             [
                 'name' => 'More For Less Admin',
                 'password' => Hash::make(env('ADMIN_PASSWORD', 'password')),
-                'email_verified_at' => now(),
                 'role' => UserRole::Admin,
             ]
         );
+
+        // Not fillable, so it must be written explicitly.
+        $admin->forceFill(["email_verified_at" => now()])->save();
 
         $this->call([
             SiteContentSeeder::class,
