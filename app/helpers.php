@@ -2,6 +2,7 @@
 
 use App\Models\HeroSlide;
 use App\Models\Setting;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 if (! function_exists('setting')) {
@@ -12,6 +13,46 @@ if (! function_exists('setting')) {
     function setting(string $key, mixed $default = null): mixed
     {
         return Setting::get($key, $default);
+    }
+}
+
+if (! function_exists('media_disk')) {
+    /** The configured media disk — "public" locally, "s3" on ephemeral hosts. */
+    function media_disk(): \Illuminate\Contracts\Filesystem\Filesystem
+    {
+        return Storage::disk(config('site.media_disk'));
+    }
+}
+
+if (! function_exists('image_dimensions')) {
+    /**
+     * [width, height] for a stored image, or null.
+     *
+     * Reads the bytes rather than assuming a local filesystem path: remote
+     * disks such as S3 have no real path, so getimagesize() cannot be used.
+     * Cached forever, so each object is fetched at most once.
+     *
+     * @return array{0: int, 1: int}|null
+     */
+    function image_dimensions(?string $path): ?array
+    {
+        if (blank($path)) {
+            return null;
+        }
+
+        $dimensions = Cache::rememberForever('media.size.'.md5($path), function () use ($path) {
+            $disk = media_disk();
+
+            if (! $disk->exists($path)) {
+                return [];
+            }
+
+            $size = @getimagesizefromstring((string) $disk->get($path));
+
+            return $size ? [(int) $size[0], (int) $size[1]] : [];
+        });
+
+        return $dimensions ?: null;
     }
 }
 
@@ -40,6 +81,6 @@ if (! function_exists('social_image_url')) {
             ?: HeroSlide::published()->ordered()->value('image_path')
             ?: setting('site.logo');
 
-        return $path ? Storage::disk('public')->url($path) : null;
+        return $path ? media_disk()->url($path) : null;
     }
 }

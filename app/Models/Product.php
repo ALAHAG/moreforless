@@ -46,7 +46,7 @@ class Product extends Model
 
     public function imageUrl(): ?string
     {
-        return $this->image_path ? Storage::disk('public')->url($this->image_path) : null;
+        return $this->image_path ? Storage::disk(config('site.media_disk'))->url($this->image_path) : null;
     }
 
     /** Price formatted for display, or null when no price is set. */

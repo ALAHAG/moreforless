@@ -59,7 +59,7 @@ class CategoryForm
                             ->image()
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->imageEditor()
-                            ->disk('public')
+                            ->disk(config('site.media_disk'))
                             ->directory('categories')
                             ->visibility('public')
                             ->maxSize(6144),

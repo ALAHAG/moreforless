@@ -23,7 +23,7 @@ class ProductsTable
             ->columns([
                 ImageColumn::make('image_path')
                     ->label('')
-                    ->disk('public')
+                    ->disk(config('site.media_disk'))
                     ->height(48),
 
                 TextColumn::make('name')

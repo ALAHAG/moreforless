@@ -41,13 +41,13 @@ class HeroSlide extends Model
 
     public function imageUrl(): string
     {
-        return Storage::disk('public')->url($this->image_path);
+        return Storage::disk(config('site.media_disk'))->url($this->image_path);
     }
 
     public function mobileImageUrl(): ?string
     {
         return $this->image_mobile_path
-            ? Storage::disk('public')->url($this->image_mobile_path)
+            ? Storage::disk(config('site.media_disk'))->url($this->image_mobile_path)
             : null;
     }
 

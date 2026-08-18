@@ -4,7 +4,7 @@
 
 <section class="relative isolate overflow-hidden">
     @if ($image)
-        <img src="{{ Storage::disk('public')->url($image) }}"
+        <img src="{{ media_disk()->url($image) }}"
              alt="{{ setting('statement.image_alt') }}"
              loading="lazy"
              width="1920"

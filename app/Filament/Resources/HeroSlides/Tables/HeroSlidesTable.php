@@ -21,12 +21,12 @@ class HeroSlidesTable
             ->columns([
                 ImageColumn::make('image_path')
                     ->label('Desktop')
-                    ->disk('public')
+                    ->disk(config('site.media_disk'))
                     ->height(48),
 
                 ImageColumn::make('image_mobile_path')
                     ->label('Mobile')
-                    ->disk('public')
+                    ->disk(config('site.media_disk'))
                     ->height(48)
                     ->placeholder('—'),
 

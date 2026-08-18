@@ -76,7 +76,7 @@ class SiteContent extends Page
                                 ->image()
                                 // SVG excluded deliberately: it can carry script.
                                 ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                                ->disk('public')
+                                ->disk(config('site.media_disk'))
                                 ->directory('site')
                                 ->visibility('public')
                                 ->maxSize(4096),

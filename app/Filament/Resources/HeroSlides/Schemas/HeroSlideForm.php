@@ -26,7 +26,7 @@ class HeroSlideForm
                             // is served same-origin from /storage.
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->imageEditor()
-                            ->disk('public')
+                            ->disk(config('site.media_disk'))
                             ->directory('slides')
                             ->visibility('public')
                             ->maxSize(6144)
@@ -40,7 +40,7 @@ class HeroSlideForm
                             // is served same-origin from /storage.
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->imageEditor()
-                            ->disk('public')
+                            ->disk(config('site.media_disk'))
                             ->directory('slides')
                             ->visibility('public')
                             ->maxSize(6144),

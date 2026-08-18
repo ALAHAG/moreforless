@@ -4,21 +4,12 @@
 
     // Intrinsic dimensions come from the file itself — the logo is admin-editable,
     // so hardcoding a ratio would cause layout shift the moment it is replaced.
-    // Keyed on mtime so re-uploading over the same filename invalidates it.
-    $size = null;
-    if ($logo) {
-        $path = Storage::disk('public')->path($logo);
-        if (is_file($path)) {
-            $size = Cache::rememberForever(
-                'logo.size.'.md5($logo.filemtime($path)),
-                fn () => array_slice(getimagesize($path) ?: [], 0, 2)
-            );
-        }
-    }
+    // Disk-agnostic and cached; see image_dimensions() in app/helpers.php.
+    $size = image_dimensions($logo);
 @endphp
 
 @if ($logo)
-    <img src="{{ Storage::disk('public')->url($logo) }}"
+    <img src="{{ media_disk()->url($logo) }}"
          alt="{{ $name }} logo"
          @if ($size) width="{{ $size[0] }}" height="{{ $size[1] }}" @endif
          {{ $attributes->class('w-auto') }}>
