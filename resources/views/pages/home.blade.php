@@ -1,0 +1,46 @@
+@php
+    $socials = collect([
+        setting('social.facebook'),
+        setting('social.instagram'),
+        setting('social.tiktok'),
+    ])->filter()->values()->all();
+
+    // Built here rather than via @json — Blade's directive parser cannot handle
+    // multi-line arrays containing nested brackets.
+    $jsonLd = json_encode(array_filter([
+        '@context' => 'https://schema.org',
+        '@type' => 'ClothingStore',
+        'name' => setting('site.name'),
+        'slogan' => setting('site.tagline'),
+        'description' => setting('seo.description'),
+        'url' => canonical_url(),
+        'image' => social_image_url(),
+        'email' => setting('contact.email'),
+        'telephone' => setting('contact.phone'),
+        'address' => [
+            '@type' => 'PostalAddress',
+            'addressRegion' => 'Victoria',
+            'addressCountry' => 'AU',
+        ],
+        'sameAs' => $socials,
+    ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
+@endphp
+
+<x-layouts.site>
+    <x-slot:head>
+        <script type="application/ld+json">{!! $jsonLd !!}</script>
+    </x-slot:head>
+
+    <x-site.hero :slides="$slides" />
+    <x-site.categories :categories="$categories" />
+    <x-site.values />
+    <x-site.statement />
+
+    @foreach ($categories as $category)
+        <x-site.clothing-section :category="$category" />
+    @endforeach
+
+    <x-site.about />
+    <x-site.social-links />
+    <x-site.contact />
+</x-layouts.site>

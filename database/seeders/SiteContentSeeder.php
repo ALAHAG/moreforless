@@ -1,0 +1,176 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Category;
+use App\Models\HeroSlide;
+use App\Models\Setting;
+use Illuminate\Database\Seeder;
+
+/**
+ * Ports every hardcoded string from the original React site into the database.
+ * Source of truth was src/components/site/*.tsx and src/routes/index.tsx.
+ */
+class SiteContentSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $this->seedSettings();
+        $this->seedCategories();
+        $this->seedHeroSlide();
+    }
+
+    private function seedSettings(): void
+    {
+        Setting::putMany([
+            'site.name' => 'More For Less',
+            'site.tagline' => 'More Style. Less Spend.',
+            'site.logo' => 'site/logo.webp',
+
+            // NOTE: these are still the placeholders from the original data.ts.
+            'contact.email' => 'hello@moreforless.com.au',
+            'contact.phone' => '+61 3 9000 0000',
+            'contact.location' => 'Victoria, Australia',
+            'social.facebook' => 'https://facebook.com/yourpage',
+            'social.instagram' => 'https://instagram.com/yourhandle',
+            'social.tiktok' => 'https://tiktok.com/@yourhandle',
+
+            // Mobile hero fallback, used when no published slide has a mobile image.
+            'hero.headline_primary' => 'More Value.',
+            'hero.headline_secondary' => 'Less Spend.',
+            'hero.intro' => 'Fashion deals for men, women & kids — trendy styles, great prices, everyday value.',
+            'hero.cta_primary_label' => 'Discover Our Range',
+            'hero.cta_primary_url' => '#categories',
+            'hero.cta_secondary_label' => 'Follow Us',
+            'hero.cta_secondary_url' => '#follow',
+            'hero.strip' => 'Women • Men • Kids • Everyday Value',
+
+            'categories_section.eyebrow' => 'Our range',
+            'categories_section.heading' => 'Something for Everyone',
+            'categories_section.intro' => 'Clothing for the whole family, with styles for everyday life and prices designed to give you more value.',
+
+            'values.eyebrow' => 'The difference',
+            'values.heading' => 'Why More For Less?',
+            'values.cards' => [
+                ['icon' => 'tag', 'title' => 'Great Value', 'description' => 'Quality clothing at prices designed to help your money go further.'],
+                ['icon' => 'users', 'title' => 'Styles for Everyone', 'description' => 'Clothing options for women, men and children in one place.'],
+                ['icon' => 'sparkles', 'title' => 'New Finds', 'description' => 'A changing selection of clothing and seasonal styles.'],
+                ['icon' => 'shopping-bag', 'title' => 'Simple Shopping', 'description' => 'Straightforward clothing choices focused on value, comfort and style.'],
+            ],
+
+            'statement.image' => 'site/statement.jpg',
+            'statement.image_alt' => 'Neatly folded neutral clothing on a warm background',
+            'statement.heading' => "Looking good shouldn't have to cost more.",
+            'statement.body' => 'At More For Less, we believe everyone should have access to clothing they enjoy wearing. We bring together affordable fashion, practical everyday pieces and great-value finds for the whole family.',
+            'statement.footnote' => 'More choice. More value. More for less.',
+
+            'about.eyebrow' => 'Our story',
+            'about.heading' => 'About More For Less',
+            'about.paragraphs' => [
+                'More For Less is an Australian clothing brand focused on making fashion and everyday clothing more affordable for families.',
+                'We believe customers should be able to find stylish, comfortable and practical clothing without stretching their budget.',
+                'Our range covers women, men and kids, with a focus on value, variety and simple everyday style.',
+            ],
+            'about.badge' => 'Fashion for the family. Prices for real life.',
+
+            'follow.eyebrow' => 'Stay in the loop',
+            'follow.heading' => 'Follow More For Less',
+            'follow.body' => 'Follow us to discover new arrivals, clothing inspiration, special finds and updates from More For Less.',
+            'follow.cta_label' => 'Follow @MoreForLess',
+
+            'contact_section.eyebrow' => 'Contact',
+            'contact_section.heading' => 'Get in Touch',
+            'contact_section.intro' => "Have a question about More For Less? We'd love to hear from you.",
+
+            'seo.title' => 'More For Less | Affordable Clothing for Women, Men & Kids',
+            'seo.description' => 'Discover More For Less, an Australian clothing brand offering affordable fashion and everyday clothing for women, men and kids.',
+        ]);
+    }
+
+    private function seedCategories(): void
+    {
+        $categories = [
+            [
+                'slug' => 'women',
+                'name' => 'Women',
+                'eyebrow' => 'Women',
+                'heading' => 'For Her',
+                'intro' => "From everyday basics to seasonal fashion, our women's collection focuses on comfortable, wearable styles at affordable prices.",
+                'card_description' => 'Everyday fashion, seasonal styles and wardrobe essentials designed to look good without costing more.',
+                'image_path' => 'categories/cat-women.jpg',
+                'image_alt' => 'Woman wearing an everyday knit jumper and jeans',
+                'highlight_cards' => [
+                    ['title' => 'Everyday Essentials', 'description' => 'Simple, comfortable pieces that work with everything.'],
+                    ['title' => 'Casual Style', 'description' => 'Relaxed looks for weekends, errands and catch-ups.'],
+                    ['title' => 'Seasonal Fashion', 'description' => 'Fresh styles as the seasons change.'],
+                ],
+                'reverse' => false,
+                'muted' => false,
+                'sort_order' => 1,
+            ],
+            [
+                'slug' => 'men',
+                'name' => 'Men',
+                'eyebrow' => 'Men',
+                'heading' => 'For Him',
+                'intro' => 'Practical, comfortable and easy-to-wear clothing for everyday life.',
+                'card_description' => 'Comfortable, practical and stylish clothing for work, weekends and everyday wear.',
+                'image_path' => 'categories/cat-men.jpg',
+                'image_alt' => 'Man wearing a casual shirt and chinos',
+                'highlight_cards' => [
+                    ['title' => 'Everyday Wear', 'description' => 'Reliable staples for work and daily routines.'],
+                    ['title' => 'Casual Essentials', 'description' => 'Easy pieces built for comfort and wear.'],
+                    ['title' => 'Seasonal Styles', 'description' => 'Layers and lighter picks all year round.'],
+                ],
+                'reverse' => true,
+                'muted' => true,
+                'sort_order' => 2,
+            ],
+            [
+                'slug' => 'kids',
+                'name' => 'Kids',
+                'eyebrow' => 'Kids',
+                'heading' => 'For Kids',
+                'intro' => 'Clothing made for busy days, growing kids and everyday adventures.',
+                'card_description' => 'Comfortable and practical clothing made for growing, playing and everyday adventures.',
+                'image_path' => 'categories/cat-kids.jpg',
+                'image_alt' => 'Two children wearing colourful casual clothing',
+                'highlight_cards' => [
+                    ['title' => 'Boys', 'description' => 'Hard-wearing everyday favourites.'],
+                    ['title' => 'Girls', 'description' => 'Bright, comfy styles for play and school.'],
+                    ['title' => 'Everyday Essentials', 'description' => 'Basics that keep up with growing kids.'],
+                ],
+                'reverse' => false,
+                'muted' => false,
+                'sort_order' => 3,
+            ],
+        ];
+
+        foreach ($categories as $category) {
+            Category::updateOrCreate(['slug' => $category['slug']], $category);
+        }
+    }
+    /**
+     * The real banner. Image-only on purpose: the artwork already contains the
+     * wordmark, headline and tagline, and it sits on a light background that
+     * the veil-ink scrim would wash out. Desktop CTAs render below it instead.
+     */
+    private function seedHeroSlide(): void
+    {
+        HeroSlide::updateOrCreate(
+            ['image_path' => 'slides/hero-banner.webp'],
+            [
+                'image_mobile_path' => null,
+                'alt' => 'More For Less — More Value, Less Spend. Fashion deals for men, women and kids',
+                'headline' => null,
+                'subheadline' => null,
+                'cta_label' => null,
+                'cta_url' => null,
+                'cta2_label' => null,
+                'cta2_url' => null,
+                'sort_order' => 1,
+                'is_published' => true,
+            ]
+        );
+    }
+}
