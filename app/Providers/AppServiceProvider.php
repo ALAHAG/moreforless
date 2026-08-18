@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Category;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -15,6 +16,19 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // A production site on SQLite means DB_CONNECTION never reached the
+        // app — either it is unset, or config was cached before the
+        // environment was injected. Laravel's default is sqlite, so this
+        // fails silently as "database file does not exist" on the first query.
+        // Fail loudly at boot instead.
+        if (app()->isProduction() && config('database.default') === 'sqlite') {
+            throw new RuntimeException(
+                'Refusing to boot: DB_CONNECTION resolves to "sqlite" in production. '
+                .'Set DB_CONNECTION=mysql (and DB_DATABASE) in the environment, then '
+                .'redeploy so the config cache is rebuilt.'
+            );
+        }
+
         // Nav is derived from the categories table so adding one never means
         // editing a menu by hand. Scoped to the site chrome so Filament's
         // views are untouched.
