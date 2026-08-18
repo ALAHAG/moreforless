@@ -93,21 +93,90 @@ Change roles in **Settings → Users**, or in code via `UserRole::Admin|Editor|V
 2. **Replace the placeholder slides and products.** Seeded by `DemoContentSeeder` using existing site photography so the slider and grids could be tested. Delete that line from `DatabaseSeeder` once real content exists.
 3. **Replace the placeholder contact details.** `hello@moreforless.com.au`, `+61 3 9000 0000` and the three `yourhandle` social URLs are carried over from the original project and also feed the JSON-LD that Google reads. Site content → Contact and Social.
 
-## Deploying
+## Deploying to Laravel Cloud
 
-- Set `APP_ENV=production`, `APP_DEBUG=false`, a fresh `APP_KEY`.
-- **`APP_URL` must be the real, canonical, `https://` URL.** Image URLs, canonical
-  tags, `og:` tags, the sitemap and robots.txt all derive from it. Getting it wrong
-  breaks images and makes the site self-canonicalise to the wrong host.
-- Set `SESSION_SECURE_COOKIE=true` (requires HTTPS).
-- Set `ADMIN_PASSWORD` — seeding in production without it throws.
-- Point the web root at `public/`.
-- Switch `DB_CONNECTION` to `mysql` and configure credentials.
-- Configure a real mailer — `MAIL_MAILER=log` only writes to the log file.
-- `php artisan migrate --force`, `php artisan storage:link`, `npm run build`.
-- `php artisan optimize` to cache config, routes and views.
+Full environment template: [`.env.cloud.example`](.env.cloud.example).
 
-`storage/app/public` holds uploaded images and must be writable and backed up — it is not in git.
+### 1. Database
+
+Attach a **MySQL** database in the Cloud dashboard. Database name: `moreforless_xshop`.
+Cloud injects host, port, username and password — set only `DB_CONNECTION=mysql`
+and `DB_DATABASE=moreforless_xshop` yourself.
+
+### 2. Object storage — required, not optional
+
+Cloud's filesystem is **ephemeral**. With the default `MEDIA_DISK=public`, every
+uploaded slide, product photo, category image and the logo is destroyed on the
+next deploy.
+
+Attach a bucket, then set `MEDIA_DISK=s3`, `FILESYSTEM_DISK=s3` and the `AWS_*`
+values. Before the first deploy, copy the existing images into the bucket:
+
+```sh
+# Locally, with the production AWS_* values exported:
+php artisan media:publish --from=public --to=s3
+```
+
+The seeder references `site/logo.webp`, `slides/hero-banner.webp`,
+`categories/*.jpg` and `site/statement.jpg`, so those must exist in the bucket
+before seeding or the site renders with missing images.
+
+`AWS_URL` must be the public base URL of the bucket (or its CDN) — image `src`
+attributes, `og:image` and the JSON-LD all derive from it.
+
+### 3. Environment
+
+At minimum: `APP_ENV=production`, `APP_DEBUG=false`, a fresh `APP_KEY`,
+`APP_URL` set to the real `https://` domain, and `SESSION_SECURE_COOKIE=true`.
+
+`APP_URL` matters more than usual here: canonical tags, `og:` tags, the sitemap
+and `robots.txt` are all built from it, so a wrong value makes the site
+self-canonicalise to the wrong host.
+
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before seeding — `DatabaseSeeder` throws
+in production without them, so the development password can never reach a live
+site.
+
+### 4. Mail
+
+`MAIL_MAILER=log` silently discards contact enquiries. Configure a real
+transport, with `MAIL_FROM_ADDRESS` on a domain you control (the sender's
+address goes in `Reply-To`, so SPF/DKIM stay valid).
+
+### 5. Deploy commands
+
+```sh
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan migrate --force
+php artisan optimize            # config, route and view caches
+```
+
+`php artisan storage:link` is **not** needed when `MEDIA_DISK=s3` — nothing is
+served from local disk.
+
+Seed once, on the first deploy only:
+
+```sh
+php artisan db:seed --class=SiteContentSeeder --force
+```
+
+`DatabaseSeeder` also runs `DemoContentSeeder`, which inserts 18 placeholder
+products — call `SiteContentSeeder` directly unless you want those.
+
+### 6. Optional: queue the contact mail
+
+Mail is sent synchronously in the request. If you attach a queue worker, add
+`implements ShouldQueue` to `App\Mail\ContactMessageReceived` to move it off the
+request path. **Do not do this without a running worker** — the mail would
+silently never send.
+
+## Deploying anywhere with a persistent disk
+
+On a normal server (Forge, a VPS, shared hosting) none of the object-storage work
+is required. Leave `MEDIA_DISK=public`, point the web root at `public/`, and run
+`php artisan storage:link`. `storage/app/public` then holds the uploads and must
+be writable and included in backups — it is not in git.
 
 ### Security notes
 
