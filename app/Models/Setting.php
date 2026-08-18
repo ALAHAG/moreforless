@@ -60,11 +60,35 @@ class Setting extends Model
         static::updateOrCreate(['key' => $key], ['value' => $value]);
     }
 
-    /** @param  array<string, mixed>  $values */
+    /**
+     * Overwrites existing values. Use for admin saves.
+     *
+     * @param  array<string, mixed>  $values
+     */
     public static function putMany(array $values): void
     {
         foreach ($values as $key => $value) {
             static::put($key, $value);
+        }
+    }
+
+    /**
+     * Insert only keys that do not exist yet, leaving edited values alone.
+     *
+     * Seeding runs on every deploy on hosts with an ephemeral filesystem, to
+     * restore artwork — so the seeder must never overwrite content an editor
+     * has since changed.
+     *
+     * @param  array<string, mixed>  $values
+     */
+    public static function putMissing(array $values): void
+    {
+        $existing = static::query()->pluck('key')->all();
+
+        foreach ($values as $key => $value) {
+            if (! in_array($key, $existing, true)) {
+                static::put($key, $value);
+            }
         }
     }
 }

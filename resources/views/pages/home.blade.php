@@ -17,11 +17,15 @@
         'image' => social_image_url(),
         'email' => setting('contact.email'),
         'telephone' => setting('contact.phone'),
-        'address' => [
+        'address' => array_filter([
             '@type' => 'PostalAddress',
-            'addressRegion' => 'Victoria',
+            'streetAddress' => setting('contact.street'),
+            'addressLocality' => setting('contact.locality'),
+            'addressRegion' => setting('contact.region'),
+            'postalCode' => setting('contact.postcode'),
             'addressCountry' => 'AU',
-        ],
+        ]),
+        'hasMap' => setting('contact.map_url'),
         'sameAs' => $socials,
     ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
 @endphp

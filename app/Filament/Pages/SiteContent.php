@@ -86,7 +86,18 @@ class SiteContent extends Page
                             TextInput::make($this->f('contact.email'))->label('Email')->email()
                                 ->helperText('Contact form submissions are sent here.'),
                             TextInput::make($this->f('contact.phone'))->label('Phone'),
-                            TextInput::make($this->f('contact.location'))->label('Location'),
+                            TextInput::make($this->f('contact.location'))->label('Address shown on the site')
+                                ->columnSpanFull(),
+                            TextInput::make($this->f('contact.map_url'))->label('Google Maps link')
+                                ->helperText('The address becomes a link when this is set.')
+                                ->columnSpanFull(),
+
+                            TextInput::make($this->f('contact.street'))->label('Street address')
+                                ->helperText('These four feed the structured data Google uses for local results.'),
+                            TextInput::make($this->f('contact.locality'))->label('Suburb'),
+                            TextInput::make($this->f('contact.region'))->label('State'),
+                            TextInput::make($this->f('contact.postcode'))->label('Postcode'),
+
                             TextInput::make($this->f('contact_section.eyebrow'))->label('Section label'),
                             TextInput::make($this->f('contact_section.heading'))->label('Section heading'),
                             Textarea::make($this->f('contact_section.intro'))->label('Section intro')->rows(2)->columnSpanFull(),

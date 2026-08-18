@@ -178,7 +178,7 @@ class SiteTest extends TestCase
     public function test_settings_with_dotted_keys_resolve(): void
     {
         // Regression: data_get() treated 'contact.email' as nested traversal.
-        $this->assertSame('hello@moreforless.com.au', setting('contact.email'));
+        $this->assertSame('info@moreforless.com.au', setting('contact.email'));
         $this->assertIsArray(setting('values.cards'));
         $this->assertCount(4, setting('values.cards'));
         $this->assertNull(setting('does.not.exist'));

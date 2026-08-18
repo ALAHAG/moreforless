@@ -47,10 +47,22 @@
                             </li>
                         @endif
                     @endforeach
-
-                    <li class="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-soft">
-                        <x-lucide-map-pin class="size-5 text-primary" stroke-width="1.5" />
-                        <span class="text-sm font-medium">{{ setting('contact.location') }}</span>
+                    @php($mapUrl = setting('contact.map_url'))
+                    <li>
+                        @if ($mapUrl)
+                            <a href="{{ $mapUrl }}"
+                               target="_blank"
+                               rel="noreferrer noopener"
+                               class="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-soft transition-colors hover:border-primary/40">
+                                <x-lucide-map-pin class="size-5 shrink-0 text-primary" stroke-width="1.5" />
+                                <span class="text-sm font-medium">{{ setting('contact.location') }}</span>
+                            </a>
+                        @else
+                            <div class="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-soft">
+                                <x-lucide-map-pin class="size-5 shrink-0 text-primary" stroke-width="1.5" />
+                                <span class="text-sm font-medium">{{ setting('contact.location') }}</span>
+                            </div>
+                        @endif
                     </li>
                 </ul>
             </x-reveal>

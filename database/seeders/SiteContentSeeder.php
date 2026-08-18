@@ -23,18 +23,29 @@ class SiteContentSeeder extends Seeder
 
     private function seedSettings(): void
     {
-        Setting::putMany([
+        // putMissing, not putMany: seeding runs on every deploy to restore artwork,
+        // and must never overwrite copy an editor has changed.
+        Setting::putMissing([
             'site.name' => 'More For Less',
             'site.tagline' => 'More Style. Less Spend.',
             'site.logo' => 'site/logo.webp',
 
-            // NOTE: these are still the placeholders from the original data.ts.
-            'contact.email' => 'hello@moreforless.com.au',
+            'contact.email' => 'info@moreforless.com.au',
             'contact.phone' => '+61 3 9000 0000',
-            'contact.location' => 'Victoria, Australia',
-            'social.facebook' => 'https://facebook.com/yourpage',
-            'social.instagram' => 'https://instagram.com/yourhandle',
-            'social.tiktok' => 'https://tiktok.com/@yourhandle',
+            'contact.location' => 'Laverton Market, Shed 2/14 Leakes Rd, Laverton North VIC 3026',
+            'contact.map_url' => 'https://maps.app.goo.gl/dARC6JbLzp2Zcmce6',
+
+            // Structured postal address — feeds the ClothingStore JSON-LD, which
+            // is what puts a local business into Google's map results.
+            'contact.street' => 'Laverton Market, Shed 2/14 Leakes Rd',
+            'contact.locality' => 'Laverton North',
+            'contact.region' => 'VIC',
+            'contact.postcode' => '3026',
+
+            'social.facebook' => 'https://www.facebook.com/moreforless.au',
+            'social.instagram' => 'https://www.instagram.com/moreforless.au',
+            // No TikTok account yet — null hides the link rather than shipping a dead one.
+            'social.tiktok' => null,
 
             // Mobile hero fallback, used when no published slide has a mobile image.
             'hero.headline_primary' => 'More Value.',
@@ -148,7 +159,7 @@ class SiteContentSeeder extends Seeder
         ];
 
         foreach ($categories as $category) {
-            Category::updateOrCreate(['slug' => $category['slug']], $category);
+            Category::firstOrCreate(['slug' => $category['slug']], $category);
         }
     }
     /**
@@ -158,7 +169,7 @@ class SiteContentSeeder extends Seeder
      */
     private function seedHeroSlide(): void
     {
-        HeroSlide::updateOrCreate(
+        HeroSlide::firstOrCreate(
             ['image_path' => 'slides/hero-banner.webp'],
             [
                 'image_mobile_path' => null,
