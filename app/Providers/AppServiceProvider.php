@@ -21,7 +21,9 @@ class AppServiceProvider extends ServiceProvider
         // environment was injected. Laravel's default is sqlite, so this
         // fails silently as "database file does not exist" on the first query.
         // Fail loudly at boot instead.
-        if (app()->isProduction() && config('database.default') === 'sqlite') {
+        // Console is exempt: blocking artisan would stop you running migrate or
+        // site:doctor to diagnose and fix the very problem being reported.
+        if (! app()->runningInConsole() && app()->isProduction() && config('database.default') === 'sqlite') {
             throw new RuntimeException(
                 'Refusing to boot: DB_CONNECTION resolves to "sqlite" in production. '
                 .'Set DB_CONNECTION=mysql (and DB_DATABASE) in the environment, then '

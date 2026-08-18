@@ -172,6 +172,25 @@ Mail is sent synchronously in the request. If you attach a queue worker, add
 request path. **Do not do this without a running worker** — the mail would
 silently never send.
 
+### 7. Verify the deploy
+
+```sh
+php artisan site:doctor
+```
+
+Checks `APP_DEBUG`, `APP_URL`, `SESSION_SECURE_COOKIE`, the database driver and
+connection, `MEDIA_DISK` and `AWS_URL`, that every image the database references
+actually exists on the media disk, and that a real mailer is configured. Exits
+non-zero if anything is wrong, so it can gate a deploy.
+
+The two most common failures both come from an unset variable falling back to a
+local-disk default:
+
+| Symptom | Cause |
+|---|---|
+| `database file does not exist … /var/www/html/database/database.sqlite` | `DB_CONNECTION` unset — Laravel defaults to sqlite |
+| Images 404 at `https://your-app/storage/...` | `MEDIA_DISK` unset — the public disk builds URLs as `APP_URL/storage/...`; S3 would produce a bucket URL |
+
 ## Deploying anywhere with a persistent disk
 
 On a normal server (Forge, a VPS, shared hosting) none of the object-storage work
