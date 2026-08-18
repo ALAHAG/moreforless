@@ -12,7 +12,7 @@ class PublishMedia extends Command
                             {--to= : Disk to copy to (defaults to site.media_disk)}
                             {--force : Overwrite files that already exist on the target}';
 
-    protected $description = 'Copy stored images from one disk to another (e.g. local public disk to S3 before a Cloud deploy)';
+    protected $description = 'Copy stored images between disks (user uploads; bundled seed artwork is published by SiteContentSeeder)';
 
     public function handle(): int
     {

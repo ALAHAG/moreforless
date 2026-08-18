@@ -110,16 +110,17 @@ uploaded slide, product photo, category image and the logo is destroyed on the
 next deploy.
 
 Attach a bucket, then set `MEDIA_DISK=s3`, `FILESYSTEM_DISK=s3` and the `AWS_*`
-values. Before the first deploy, copy the existing images into the bucket:
+values.
 
-```sh
-# Locally, with the production AWS_* values exported:
-php artisan media:publish --from=public --to=s3
-```
+The seed artwork is versioned in `database/seed-media/` and `SiteContentSeeder`
+copies it onto the configured media disk, so seeding on Cloud puts both the
+database rows and the files in place. Nothing needs uploading by hand.
 
-The seeder references `site/logo.webp`, `slides/hero-banner.webp`,
-`categories/*.jpg` and `site/statement.jpg`, so those must exist in the bucket
-before seeding or the site renders with missing images.
+It never overwrites a file that already exists, so re-seeding cannot clobber
+artwork an editor has since replaced.
+
+Use `php artisan media:publish --from=public --to=s3` only to move *user uploads*
+from an existing local install into a bucket.
 
 `AWS_URL` must be the public base URL of the bucket (or its CDN) — image `src`
 attributes, `og:image` and the JSON-LD all derive from it.

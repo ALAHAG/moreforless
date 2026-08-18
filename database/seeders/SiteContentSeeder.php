@@ -15,6 +15,7 @@ class SiteContentSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->publishSeedMedia();
         $this->seedSettings();
         $this->seedCategories();
         $this->seedHeroSlide();
@@ -172,5 +173,39 @@ class SiteContentSeeder extends Seeder
                 'is_published' => true,
             ]
         );
+    }
+
+    /**
+     * Copy the bundled seed artwork onto the configured media disk.
+     *
+     * The images cannot live in storage/app/public in git — Laravel ships a
+     * .gitignore there containing "*" — so they are versioned under
+     * database/seed-media and published here. This makes seeding sufficient on
+     * its own: on a remote disk (S3) a fresh deploy ends up with both the
+     * database rows and the files they point at.
+     *
+     * Existing files are never overwritten, so re-seeding cannot clobber
+     * artwork an editor has since replaced.
+     */
+    private function publishSeedMedia(): void
+    {
+        $source = database_path('seed-media');
+
+        if (! is_dir($source)) {
+            return;
+        }
+
+        $disk = media_disk();
+
+        foreach (\Illuminate\Support\Facades\File::allFiles($source) as $file) {
+            // Windows produces backslashes here; object keys always use forward slashes.
+            $target = str_replace(DIRECTORY_SEPARATOR, "/", $file->getRelativePathname());
+
+            if ($disk->exists($target)) {
+                continue;
+            }
+
+            $disk->put($target, file_get_contents($file->getPathname()));
+        }
     }
 }
