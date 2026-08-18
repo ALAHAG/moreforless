@@ -210,6 +210,44 @@ keeping their name.
 
 Further accounts are added in the panel under **Settings → Users**.
 
+### Using Laravel's local storage on Cloud (interim)
+
+Object storage is the right answer on an ephemeral host, but the local disk can
+be used as a stopgap. Set:
+
+```
+MEDIA_DISK=public
+MEDIA_ALLOW_LOCAL=true
+```
+
+and make the deploy commands re-create the symlink and restore the artwork on
+every deploy, because the filesystem starts empty each time:
+
+```sh
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan migrate --force
+php artisan storage:link                                  # required for the public disk
+php artisan db:seed --class=SiteContentSeeder --force     # republishes the seed artwork
+php artisan optimize
+```
+
+`storage:link` is what makes `storage/app/public` reachable at `/storage/...`.
+Without it the files exist and still 404 — this is the most common cause of
+missing images on the public disk.
+
+**The trade-off, stated plainly:** the six bundled seed images survive because
+the seeder rewrites them on every deploy. **Anything an editor uploads through
+the admin — product photos, new slides, a replacement logo — is destroyed on the
+next deploy.** There is no way around that on an ephemeral filesystem.
+
+`MEDIA_ALLOW_LOCAL=true` only changes `site:doctor` from a failure to a warning,
+so a clean report still means something. It does not make the storage durable.
+
+When you are ready to switch, set `MEDIA_DISK=s3` and `AWS_URL`, run
+`php artisan media:publish --from=public --to=s3` to carry across anything
+uploaded in the meantime, and drop `storage:link` from the deploy commands.
+
 ## Deploying anywhere with a persistent disk
 
 On a normal server (Forge, a VPS, shared hosting) none of the object-storage work

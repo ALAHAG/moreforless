@@ -107,17 +107,36 @@ class SiteDoctor extends Command
         $disk = config('site.media_disk');
 
         if (app()->isProduction() && $disk === 'public') {
-            $this->bad(
-                'MEDIA_DISK is "public" in production',
-                'On a host with an ephemeral filesystem (Laravel Cloud) images 404 and uploads are lost on every deploy. '
-                .'Set MEDIA_DISK=s3. If this host has a persistent disk (Forge, a VPS), this is fine — ignore.'
-            );
+            if (config('site.allow_local_media_in_production')) {
+                $this->note(
+                    'MEDIA_DISK is "public" in production (acknowledged)',
+                    'Correct on a persistent disk. On an ephemeral host (Laravel Cloud) editor uploads '
+                    .'are lost on every deploy — only the bundled seed artwork is restored, and only if '
+                    .'seeding runs as part of the deploy.'
+                );
+            } else {
+                $this->bad(
+                    'MEDIA_DISK is "public" in production',
+                    'On a host with an ephemeral filesystem (Laravel Cloud) images 404 and uploads are lost on every deploy. '
+                    .'Set MEDIA_DISK=s3. If this host has a persistent disk, or you accept the trade-off, set MEDIA_ALLOW_LOCAL=true.'
+                );
+            }
         } else {
             $this->good('MEDIA_DISK', (string) $disk);
         }
 
         if ($disk === 's3' && blank(config('filesystems.disks.s3.url'))) {
             $this->bad('AWS_URL is not set', 'Image src, og:image and JSON-LD are built from it. Set it to the bucket or CDN base URL.');
+        }
+
+        // The public disk is only reachable through the storage symlink.
+        // file_exists(), not is_link()/is_dir(): Windows junctions — which is what
+        // storage:link creates there — report false for both.
+        if ($disk === "public" && ! file_exists(public_path("storage"))) {
+            $this->bad(
+                'public/storage link is missing',
+                'Images will 404 even when the files exist. Run: php artisan storage:link'
+            );
         }
     }
 
