@@ -25,7 +25,9 @@
 
         <div class="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-5 py-16 text-center sm:px-8">
 
-            <x-site.logo class="h-20 text-3xl sm:h-24 sm:text-4xl" />
+            {{-- The logo is the main brand statement on this page, so it is sized
+                 well above the header treatment rather than matching it. --}}
+            <x-site.logo class="h-28 text-4xl sm:h-36 sm:text-5xl lg:h-48 lg:text-6xl" />
 
             <p class="eyebrow mt-10">{{ setting('coming_soon.eyebrow', 'Opening soon') }}</p>
 
