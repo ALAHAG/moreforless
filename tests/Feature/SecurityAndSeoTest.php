@@ -10,17 +10,19 @@ use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\SiteContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use RuntimeException;
+use Tests\Concerns\SiteIsLive;
 use Tests\TestCase;
 
 class SecurityAndSeoTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SiteIsLive;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->seed(SiteContentSeeder::class);
+        $this->siteIsLive();
     }
 
     // ---------------------------------------------------------------- security

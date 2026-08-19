@@ -307,4 +307,57 @@ Alpine.data('productDetail', (variants = [], images = []) => ({
 }));
 
 
+/**
+ * Launch countdown. The target arrives as an ISO string with its UTC offset,
+ * so the browser's own timezone cannot shift it.
+ */
+Alpine.data('countdown', (targetIso) => ({
+    target: Date.parse(targetIso),
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+    passed: false,
+    timer: null,
+
+    init() {
+        // An unparseable date hides the countdown rather than rendering NaN.
+        if (Number.isNaN(this.target)) {
+            this.passed = true;
+            return;
+        }
+
+        this.tick();
+        this.timer = setInterval(() => this.tick(), 1000);
+
+        // Stop the interval when the component goes away.
+        this.$el.addEventListener('alpine:destroyed', () => clearInterval(this.timer));
+    },
+
+    tick() {
+        const remaining = this.target - Date.now();
+
+        if (remaining <= 0) {
+            this.passed = true;
+            this.days = this.hours = this.minutes = this.seconds = 0;
+            clearInterval(this.timer);
+            return;
+        }
+
+        const second = 1000;
+        const minute = second * 60;
+        const hour = minute * 60;
+        const day = hour * 24;
+
+        this.days = Math.floor(remaining / day);
+        this.hours = Math.floor((remaining % day) / hour);
+        this.minutes = Math.floor((remaining % hour) / minute);
+        this.seconds = Math.floor((remaining % minute) / second);
+    },
+
+    pad(value) {
+        return String(value).padStart(2, '0');
+    },
+}));
+
 Alpine.start();

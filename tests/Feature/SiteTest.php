@@ -10,17 +10,19 @@ use App\Models\Setting;
 use Database\Seeders\SiteContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Tests\Concerns\SiteIsLive;
 use Tests\TestCase;
 
 class SiteTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SiteIsLive;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->seed(SiteContentSeeder::class);
+        $this->siteIsLive();
     }
 
     public function test_home_page_renders_content_from_the_database(): void
@@ -178,7 +180,7 @@ class SiteTest extends TestCase
     public function test_settings_with_dotted_keys_resolve(): void
     {
         // Regression: data_get() treated 'contact.email' as nested traversal.
-        $this->assertSame('info@moreforless.com.au', setting('contact.email'));
+        $this->assertSame('moreforless.au@gmail.com', setting('contact.email'));
         $this->assertIsArray(setting('values.cards'));
         $this->assertCount(4, setting('values.cards'));
         $this->assertNull(setting('does.not.exist'));

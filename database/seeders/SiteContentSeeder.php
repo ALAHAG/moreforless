@@ -30,8 +30,8 @@ class SiteContentSeeder extends Seeder
             'site.tagline' => 'More Style. Less Spend.',
             'site.logo' => 'site/logo.webp',
 
-            'contact.email' => 'info@moreforless.com.au',
-            'contact.phone' => '+61 3 9000 0000',
+            'contact.email' => 'moreforless.au@gmail.com',
+            'contact.phone' => '+61 494 787 141',
             'contact.location' => 'Laverton Market, Shed 2/14 Leakes Rd, Laverton North VIC 3026',
             'contact.map_url' => 'https://maps.app.goo.gl/dARC6JbLzp2Zcmce6',
 
@@ -100,9 +100,18 @@ class SiteContentSeeder extends Seeder
             // stays hidden until a real number is entered, since a chat link
             // to nowhere is worse than no button.
             'whatsapp.enabled' => true,
-            'whatsapp.number' => '',
+            'whatsapp.number' => '+61 494 787 141',
             'whatsapp.message' => 'Hi More For Less, I have a question about',
             'whatsapp.label' => 'Chat with us on WhatsApp',
+
+            // Holding page. Flip site.coming_soon off in the admin to go live —
+            // no code change or deploy needed at launch.
+            'site.coming_soon' => true,
+            'site.launch_at' => '2026-08-31 09:00',
+            'coming_soon.eyebrow' => 'Opening soon',
+            'coming_soon.heading' => 'Our new site is on its way',
+            'coming_soon.body' => 'We are busy photographing and listing the full range. In the meantime, come and see us at the market — or send us a message and we will help you find what you need.',
+            'coming_soon.footnote' => 'More Value. Less Spend.',
             // "Visit us in store" band, directly under the hero slider.
             // Address and map link are reused from the contact settings so
             // there is only ever one copy of the address on the site.

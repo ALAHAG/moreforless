@@ -36,4 +36,18 @@ return [
 
     'allow_local_media_in_production' => (bool) env('MEDIA_ALLOW_LOCAL', false),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Business timezone
+    |--------------------------------------------------------------------------
+    |
+    | The application runs in UTC, but the shop is in Melbourne. Dates an admin
+    | types — the launch date in particular — mean local time, so they are
+    | interpreted in this zone rather than UTC. Getting this wrong would move
+    | the launch countdown by ten hours.
+    |
+    */
+
+    'timezone' => env('SITE_TIMEZONE', 'Australia/Melbourne'),
+
 ];

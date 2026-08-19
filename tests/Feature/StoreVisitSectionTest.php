@@ -5,17 +5,19 @@ namespace Tests\Feature;
 use App\Models\Setting;
 use Database\Seeders\SiteContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SiteIsLive;
 use Tests\TestCase;
 
 class StoreVisitSectionTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SiteIsLive;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->seed(SiteContentSeeder::class);
+        $this->siteIsLive();
     }
 
     public function test_the_band_renders_with_the_store_address(): void

@@ -5,24 +5,26 @@ namespace Tests\Feature;
 use App\Models\Setting;
 use Database\Seeders\SiteContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SiteIsLive;
 use Tests\TestCase;
 
 class WhatsAppButtonTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SiteIsLive;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->seed(SiteContentSeeder::class);
+        $this->siteIsLive();
     }
 
     public function test_it_is_hidden_until_a_number_is_set(): void
     {
-        // Seeded blank on purpose: a floating button opening an empty chat is
-        // worse than no button.
-        $this->assertSame('', Setting::get('whatsapp.number'));
+        // A real number now ships in the seeder, so clear it: the behaviour
+        // under test is that no number means no button.
+        Setting::put('whatsapp.number', '');
 
         $this->get('/')->assertOk()->assertDontSee('wa.me', escape: false);
     }

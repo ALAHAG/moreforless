@@ -5,17 +5,19 @@ namespace Tests\Feature;
 use App\Models\Category;
 use Database\Seeders\SiteContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SiteIsLive;
 use Tests\TestCase;
 
 class CategoryPlacementTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SiteIsLive;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->seed(SiteContentSeeder::class);
+        $this->siteIsLive();
     }
 
     private function sale(array $attributes = []): Category

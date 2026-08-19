@@ -38,6 +38,12 @@ class SitemapController extends Controller
             'priority' => '1.0',
         ]];
 
+        // While the launch page is up, every other public URL redirects to the
+        // home page — listing them would invite crawlers to index redirects.
+        if (setting('site.coming_soon', false)) {
+            return $this->render($urls);
+        }
+
         foreach (Category::ordered()->get() as $category) {
             $urls[] = [
                 'loc' => $base.'/'.$category->slug,
@@ -58,6 +64,12 @@ class SitemapController extends Controller
             }
         }
 
+        return $this->render($urls);
+    }
+
+    /** @param  list<array{loc: string, lastmod: mixed, priority: string}>  $urls */
+    private function render(array $urls): Response
+    {
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n"
             .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
 

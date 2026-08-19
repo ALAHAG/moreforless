@@ -69,6 +69,27 @@ class SiteContent extends Page
                     // Cascades to every field: viewers get a read-only screen.
                     ->disabled(! static::userCanEdit())
                     ->tabs([
+                        Tab::make('Launch')
+                            ->badge(fn () => setting('site.coming_soon', false) ? 'holding page live' : null)
+                            ->schema([
+                                Toggle::make($this->f('site.coming_soon'))
+                                    ->label('Hold the site behind a launch page')
+                                    ->helperText('Visitors see the countdown page; every other page redirects to it. Signed-in staff always see the real site, so you can keep building. Switch this off to go live — no deploy needed.')
+                                    ->columnSpanFull(),
+
+                                TextInput::make($this->f('site.launch_at'))
+                                    ->label('Launch date and time')
+                                    ->placeholder('2026-08-31 09:00')
+                                    ->helperText('Melbourne time. Leave blank to hide the countdown but keep the page.')
+                                    ->columnSpanFull(),
+
+                                TextInput::make($this->f('coming_soon.eyebrow'))->label('Small label'),
+                                TextInput::make($this->f('coming_soon.footnote'))->label('Footnote'),
+                                TextInput::make($this->f('coming_soon.heading'))->label('Heading')->columnSpanFull(),
+                                Textarea::make($this->f('coming_soon.body'))->label('Text')->rows(3)->columnSpanFull(),
+                            ])
+                            ->columns(2),
+
                         Tab::make('Brand')->schema([
                             TextInput::make($this->f('site.name'))->label('Site name')->required(),
                             TextInput::make($this->f('site.tagline'))->label('Tagline'),

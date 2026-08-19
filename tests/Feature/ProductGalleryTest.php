@@ -7,11 +7,12 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use Database\Seeders\SiteContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SiteIsLive;
 use Tests\TestCase;
 
 class ProductGalleryTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SiteIsLive;
 
     private Category $category;
 
@@ -20,6 +21,7 @@ class ProductGalleryTest extends TestCase
         parent::setUp();
 
         $this->seed(SiteContentSeeder::class);
+        $this->siteIsLive();
         $this->category = Category::where('slug', 'women')->firstOrFail();
     }
 
