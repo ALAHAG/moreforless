@@ -56,6 +56,58 @@ if (! function_exists('image_dimensions')) {
     }
 }
 
+if (! function_exists('launch_at')) {
+    /**
+     * The launch moment, read in the business timezone.
+     *
+     * The admin types a local time and the app runs in UTC, so parsing without
+     * the zone would shift launch by ten hours. A blank or malformed value
+     * returns null rather than throwing — the countdown simply hides.
+     */
+    function launch_at(): ?\Illuminate\Support\Carbon
+    {
+        $raw = Setting::get('site.launch_at');
+
+        if (blank($raw)) {
+            return null;
+        }
+
+        try {
+            return \Illuminate\Support\Carbon::parse($raw, config('site.timezone'));
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+}
+
+if (! function_exists('site_is_held')) {
+    /**
+     * Whether the public site is currently behind the launch page.
+     *
+     * Two separate switches on purpose:
+     *   - site.coming_soon  holds the site
+     *   - site.auto_launch  lets the hold expire on its own at launch_at
+     *
+     * Auto-launch is off by default, so a countdown reaching zero never puts a
+     * half-filled catalogue live without someone deciding to.
+     */
+    function site_is_held(): bool
+    {
+        if (! Setting::get('site.coming_soon', false)) {
+            return false;
+        }
+
+        if (! Setting::get('site.auto_launch', false)) {
+            return true;
+        }
+
+        $launch = launch_at();
+
+        // No usable date means nothing to expire against, so the hold stands.
+        return $launch === null || $launch->isFuture();
+    }
+}
+
 if (! function_exists('canonical_url')) {
     /**
      * Canonical URL built from APP_URL rather than the request host, so the

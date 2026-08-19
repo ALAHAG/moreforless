@@ -18,7 +18,7 @@ class ComingSoon
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (! setting('site.coming_soon', false)) {
+        if (! site_is_held()) {
             return $next($request);
         }
 

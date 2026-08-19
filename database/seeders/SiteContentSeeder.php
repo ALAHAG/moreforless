@@ -107,7 +107,9 @@ class SiteContentSeeder extends Seeder
             // Holding page. Flip site.coming_soon off in the admin to go live —
             // no code change or deploy needed at launch.
             'site.coming_soon' => true,
-            'site.launch_at' => '2026-08-31 09:00',
+            'site.launch_at' => '2026-08-31 23:59',
+            // Off by default: the hold is lifted by a person, not by the clock.
+            'site.auto_launch' => false,
             'coming_soon.eyebrow' => 'Opening soon',
             'coming_soon.heading' => 'Our new site is on its way',
             'coming_soon.body' => 'We are busy photographing and listing the full range. In the meantime, come and see us at the market — or send us a message and we will help you find what you need.',

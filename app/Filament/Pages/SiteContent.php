@@ -79,8 +79,13 @@ class SiteContent extends Page
 
                                 TextInput::make($this->f('site.launch_at'))
                                     ->label('Launch date and time')
-                                    ->placeholder('2026-08-31 09:00')
+                                    ->placeholder('2026-08-31 23:59')
                                     ->helperText('Melbourne time. Leave blank to hide the countdown but keep the page.')
+                                    ->columnSpanFull(),
+
+                                Toggle::make($this->f('site.auto_launch'))
+                                    ->label('Go live automatically at that time')
+                                    ->helperText('Off by default. Left off, the countdown reaches zero and the page stays up until you switch the hold off yourself — so a half-filled catalogue never goes live on its own.')
                                     ->columnSpanFull(),
 
                                 TextInput::make($this->f('coming_soon.eyebrow'))->label('Small label'),

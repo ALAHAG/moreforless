@@ -1,22 +1,11 @@
 @php
-    use Illuminate\Support\Carbon;
-
     $title = setting('site.name').' | '.setting('coming_soon.eyebrow', 'Opening soon');
     $description = setting('coming_soon.body');
 
-    // The admin types a local date; the app runs in UTC. Interpreting it in the
-    // business timezone and emitting an ISO string with its offset is what keeps
-    // the countdown honest — parsing it as UTC would move launch by ten hours.
-    $launchAt = null;
-
-    if ($raw = setting('site.launch_at')) {
-        try {
-            $launchAt = Carbon::parse($raw, config('site.timezone'));
-        } catch (\Throwable) {
-            // A malformed date hides the countdown rather than breaking the page.
-            $launchAt = null;
-        }
-    }
+    // Shared with the middleware, so the page and the hold can never disagree
+    // about when launch is. Null when blank or malformed, which hides the
+    // countdown rather than breaking the page.
+    $launchAt = launch_at();
 
     $mapUrl = setting('contact.map_url');
     $email = setting('contact.email');

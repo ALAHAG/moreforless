@@ -85,6 +85,61 @@ class ComingSoonTest extends TestCase
         $this->get('/women')->assertOk();
     }
 
+    // --------------------------------------------------------- auto launch
+
+    public function test_the_countdown_alone_does_not_put_the_site_live(): void
+    {
+        // The whole point of auto_launch defaulting to false: time passing must
+        // not publish a half-filled catalogue.
+        Setting::put('site.launch_at', now()->subDay()->format('Y-m-d H:i'));
+
+        $this->assertFalse((bool) Setting::get('site.auto_launch'));
+        $this->assertTrue(site_is_held());
+
+        $this->get('/')->assertOk()->assertSee('Our new site is on its way');
+    }
+
+    public function test_auto_launch_lifts_the_hold_once_the_moment_passes(): void
+    {
+        Setting::putMany([
+            'site.auto_launch' => true,
+            'site.launch_at' => now()->subMinute()->format('Y-m-d H:i'),
+        ]);
+
+        $this->assertFalse(site_is_held());
+
+        $this->get('/')->assertOk()->assertSee('Something for Everyone');
+        $this->get('/women')->assertOk();
+    }
+
+    public function test_auto_launch_holds_until_the_moment_arrives(): void
+    {
+        Setting::putMany([
+            'site.auto_launch' => true,
+            'site.launch_at' => now()->addDay()->format('Y-m-d H:i'),
+        ]);
+
+        $this->assertTrue(site_is_held());
+        $this->get('/')->assertOk()->assertSee('Our new site is on its way');
+    }
+
+    public function test_auto_launch_with_no_date_keeps_the_hold(): void
+    {
+        // Nothing to expire against, so the safe reading is "still held".
+        Setting::putMany([
+            'site.auto_launch' => true,
+            'site.launch_at' => null,
+        ]);
+
+        $this->assertTrue(site_is_held());
+        $this->get('/')->assertOk()->assertSee('Our new site is on its way');
+    }
+
+    public function test_the_launch_is_set_to_the_end_of_the_month(): void
+    {
+        $this->assertSame('2026-08-31 23:59', Setting::get('site.launch_at'));
+    }
+
     // ----------------------------------------------------------- countdown
 
     public function test_the_launch_date_is_read_in_the_business_timezone(): void

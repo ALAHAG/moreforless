@@ -40,7 +40,7 @@ class SitemapController extends Controller
 
         // While the launch page is up, every other public URL redirects to the
         // home page — listing them would invite crawlers to index redirects.
-        if (setting('site.coming_soon', false)) {
+        if (site_is_held()) {
             return $this->render($urls);
         }
 
