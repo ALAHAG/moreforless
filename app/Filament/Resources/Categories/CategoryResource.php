@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Categories;
 
+use App\Filament\Resources\Categories\Pages\CreateCategory;
 use App\Filament\Resources\Categories\Pages\EditCategory;
 use App\Filament\Resources\Categories\Pages\ListCategories;
 use App\Filament\Resources\Categories\Schemas\CategoryForm;
@@ -26,23 +27,9 @@ class CategoryResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    // The three categories map onto fixed URLs (/women, /men, /kids), so they
-    // are editable but never created or deleted from the panel.
-    public static function canCreate(): bool
-    {
-        return false;
-    }
-
-    public static function canDelete($record): bool
-    {
-        return false;
-    }
-
-    public static function canDeleteAny(): bool
-    {
-        return false;
-    }
-
+    // Creation and deletion are governed by CategoryPolicy: anyone who can
+    // manage content may add a category, but one holding products cannot be
+    // deleted, because the foreign key would take the products with it.
     public static function form(Schema $schema): Schema
     {
         return CategoryForm::configure($schema);
@@ -57,6 +44,7 @@ class CategoryResource extends Resource
     {
         return [
             'index' => ListCategories::route('/'),
+            'create' => CreateCategory::route('/create'),
             'edit' => EditCategory::route('/{record}/edit'),
         ];
     }

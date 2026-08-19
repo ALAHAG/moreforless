@@ -102,6 +102,8 @@
 
     html {
         scroll-behavior: smooth;
+        /* Clears the fixed header when jumping to an anchor. Must track the
+           header height, which grows on large screens. */
         scroll-padding-top: 5.5rem;
     }
 
@@ -182,5 +184,47 @@
         opacity: 1;
         transform: none;
         transition: none;
+    }
+}
+
+/*
+ * Reveal-on-hover, but only where hovering is actually possible.
+ *
+ * Touch devices have no hover state, so a hover-only control would be
+ * permanently invisible there. This shows by default and hides only on
+ * fine-pointer devices, revealing on hover or keyboard focus within the card.
+ */
+@utility hover-reveal {
+    opacity: 1;
+    transform: none;
+    transition:
+        opacity 300ms ease,
+        transform 300ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .hover-reveal {
+        opacity: 0;
+        transform: translateY(0.5rem);
+    }
+
+    .group:hover .hover-reveal,
+    .group:focus-within .hover-reveal {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hover-reveal {
+        transition: none;
+        transform: none;
+    }
+}
+
+/* Header grows to h-28 at the lg breakpoint; keep anchor jumps clear of it. */
+@media (min-width: 64rem) {
+    html {
+        scroll-padding-top: 7.5rem;
     }
 }

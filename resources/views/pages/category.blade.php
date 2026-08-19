@@ -49,7 +49,7 @@
     </x-slot:head>
 
     {{-- pt-20 clears the fixed header, matching the Hero's own offset. --}}
-    <section class="surface-warm pt-20">
+    <section class="surface-warm pt-20 lg:pt-28">
         <div class="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
             <nav aria-label="Breadcrumb" class="mb-6">
                 <ol class="flex items-center gap-2 text-sm text-muted-foreground">
@@ -61,8 +61,8 @@
 
             <div class="grid items-center gap-12 lg:grid-cols-2">
                 <x-reveal>
-                    <p class="eyebrow">{{ $category->eyebrow }}</p>
-                    <h1 class="mt-3 text-4xl font-bold sm:text-5xl">{{ $category->heading }}</h1>
+                    <p class="eyebrow">{{ $category->eyebrowText() }}</p>
+                    <h1 class="mt-3 text-4xl font-bold sm:text-5xl">{{ $category->headingText() }}</h1>
                     <p class="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">{{ $category->intro }}</p>
 
                     <ul class="mt-8 grid gap-4 sm:grid-cols-3">

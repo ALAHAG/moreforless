@@ -17,25 +17,30 @@ class CategoryPolicy
         return true;
     }
 
-    // The three categories map onto fixed public URLs, so nobody creates or
-    // deletes them — not even an administrator.
     public function create(User $user): bool
     {
-        return false;
-    }
-
-    public function delete(User $user, Category $record): bool
-    {
-        return false;
-    }
-
-    public function deleteAny(User $user): bool
-    {
-        return false;
+        return $user->canManageContent();
     }
 
     public function update(User $user, Category $record): bool
     {
         return $user->canManageContent();
+    }
+
+    /**
+     * Deleting a category takes its products with it — the foreign key
+     * cascades — and 404s a URL that may already be linked or indexed. So a
+     * category is only deletable once it is empty, and the confirmation spells
+     * out the URL consequence.
+     */
+    public function delete(User $user, Category $record): bool
+    {
+        return $user->canManageContent() && $record->isDeletable();
+    }
+
+    public function deleteAny(User $user): bool
+    {
+        // Bulk delete cannot check each record's products, so it stays off.
+        return false;
     }
 }

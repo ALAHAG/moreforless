@@ -139,14 +139,54 @@ class AdminPanelTest extends TestCase
         $this->assertFalse($viewer->can('delete', $message));
     }
 
-    public function test_categories_can_never_be_created_or_deleted(): void
+    public function test_content_managers_can_add_categories(): void
     {
         $admin = User::factory()->admin()->create();
-        $category = Category::first();
+        $editor = User::factory()->editor()->create();
+        $viewer = User::factory()->viewer()->create();
 
-        $this->assertFalse($admin->can('create', Category::class));
-        $this->assertFalse($admin->can('delete', $category));
-        $this->actingAs($admin)->get('/admin/categories/create')->assertNotFound();
+        $this->assertTrue($admin->can('create', Category::class));
+        $this->assertTrue($editor->can('create', Category::class));
+        $this->assertFalse($viewer->can('create', Category::class));
+
+        $this->actingAs($admin)->get('/admin/categories/create')->assertOk();
+        $this->actingAs($viewer)->get('/admin/categories/create')->assertForbidden();
+    }
+
+    public function test_a_category_holding_products_cannot_be_deleted(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $category = Category::where('slug', 'women')->firstOrFail();
+
+        Product::create([
+            'category_id' => $category->id,
+            'name' => 'Holds The Category',
+            'slug' => 'holds-the-category',
+        ]);
+
+        // The foreign key cascades, so deleting the category would silently
+        // take its products with it.
+        $this->assertFalse($category->fresh()->isDeletable());
+        $this->assertFalse($admin->can('delete', $category->fresh()));
+    }
+
+    public function test_an_empty_category_can_be_deleted(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $category = Category::create([
+            'slug' => 'sale',
+            'name' => 'Sale',
+        ]);
+
+        $this->assertTrue($category->isDeletable());
+        $this->assertTrue($admin->can('delete', $category));
+    }
+
+    public function test_bulk_deleting_categories_is_never_allowed(): void
+    {
+        // A bulk action cannot check each record for products.
+        $this->assertFalse(User::factory()->admin()->create()->can('deleteAny', Category::class));
     }
 
     public function test_an_admin_cannot_delete_their_own_account(): void

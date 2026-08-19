@@ -94,6 +94,29 @@ class SiteContentSeeder extends Seeder
             'contact_section.heading' => 'Get in Touch',
             'contact_section.intro' => "Have a question about More For Less? We'd love to hear from you.",
 
+
+
+            // Floating WhatsApp button. Left blank deliberately — the button
+            // stays hidden until a real number is entered, since a chat link
+            // to nowhere is worse than no button.
+            'whatsapp.enabled' => true,
+            'whatsapp.number' => '',
+            'whatsapp.message' => 'Hi More For Less, I have a question about',
+            'whatsapp.label' => 'Chat with us on WhatsApp',
+            // "Visit us in store" band, directly under the hero slider.
+            // Address and map link are reused from the contact settings so
+            // there is only ever one copy of the address on the site.
+            'store.enabled' => true,
+            'store.eyebrow' => 'Visit us in store',
+            'store.heading' => 'More Value. Less Spend.',
+            'store.body' => 'Our best offers are in store. Come and see the full range at our stall — new stock every week, and prices you will not find online.',
+            'store.hours' => '',
+            'store.cta_label' => 'Get directions',
+            // How discount badges read. The discount itself comes from
+            // compare_at_price; this only controls presentation.
+            'shop.discount_badge_format' => 'percent',
+            'shop.show_compare_at_price' => true,
+
             'seo.title' => 'More For Less | Affordable Clothing for Women, Men & Kids',
             'seo.description' => 'Discover More For Less, an Australian clothing brand offering affordable fashion and everyday clothing for women, men and kids.',
         ]);
@@ -119,6 +142,9 @@ class SiteContentSeeder extends Seeder
                 'reverse' => false,
                 'muted' => false,
                 'sort_order' => 1,
+                'show_in_menu' => true,
+                'show_on_home' => true,
+                'show_as_feature' => true,
             ],
             [
                 'slug' => 'men',
@@ -137,6 +163,9 @@ class SiteContentSeeder extends Seeder
                 'reverse' => true,
                 'muted' => true,
                 'sort_order' => 2,
+                'show_in_menu' => true,
+                'show_on_home' => true,
+                'show_as_feature' => true,
             ],
             [
                 'slug' => 'kids',
@@ -155,6 +184,9 @@ class SiteContentSeeder extends Seeder
                 'reverse' => false,
                 'muted' => false,
                 'sort_order' => 3,
+                'show_in_menu' => true,
+                'show_on_home' => true,
+                'show_as_feature' => true,
             ],
         ];
 

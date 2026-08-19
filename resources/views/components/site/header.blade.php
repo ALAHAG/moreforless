@@ -1,16 +1,22 @@
 <header x-data="siteHeader"
         :class="scrolled ? 'bg-background/95 shadow-soft backdrop-blur-md' : 'bg-background/80 backdrop-blur-sm'"
         class="fixed inset-x-0 top-0 z-50 transition-all duration-300">
-    <div class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+    <div class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:h-28">
         <a href="{{ route('home') }}" aria-label="{{ setting('site.name') }} home" class="flex items-center">
             <x-site.logo class="transition-all duration-300"
-                         x-bind:class="scrolled ? 'h-11 text-xl' : 'h-14 text-2xl'" />
+                         x-bind:class="scrolled ? 'h-11 lg:h-16 text-xl' : 'h-14 lg:h-20 text-2xl'" />
         </a>
 
         <nav aria-label="Main" class="hidden items-center gap-8 lg:flex">
             @foreach ($navLinks as $link)
                 <a href="{{ $link['href'] }}"
-                   class="text-sm font-medium text-muted-foreground transition-colors hover:text-primary">
+                   @if (! empty($link['style'])) style="{{ $link['style'] }}" @endif
+                   @class([
+                       'text-sm font-medium transition-colors',
+                       'text-muted-foreground hover:text-primary' => empty($link['style']),
+                       'font-semibold' => ! empty($link['style']),
+                       'rounded-full px-4 py-2 shadow-soft' => ! empty($link['highlight']),
+                   ])>
                     {{ $link['label'] }}
                 </a>
             @endforeach
@@ -37,7 +43,13 @@
             @foreach ($navLinks as $link)
                 <a href="{{ $link['href'] }}"
                    x-on:click="close()"
-                   class="border-b border-border/60 py-4 text-base font-medium text-foreground last:border-0">
+                   @if (! empty($link['style'])) style="{{ $link['style'] }}" @endif
+                   @class([
+                       'border-b border-border/60 py-4 text-base last:border-0',
+                       'font-medium text-foreground' => empty($link['style']),
+                       'font-semibold' => ! empty($link['style']),
+                       'my-2 rounded-xl border-0 px-4 text-center' => ! empty($link['highlight']),
+                   ])>
                     {{ $link['label'] }}
                 </a>
             @endforeach

@@ -48,6 +48,14 @@ class SitemapController extends Controller
                 ),
                 'priority' => '0.8',
             ];
+
+            foreach ($category->publishedProducts()->get() as $product) {
+                $urls[] = [
+                    'loc' => $base.'/'.$category->slug.'/'.$product->slug,
+                    'lastmod' => $product->updated_at,
+                    'priority' => '0.6',
+                ];
+            }
         }
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n"

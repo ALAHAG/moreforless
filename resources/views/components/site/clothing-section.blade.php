@@ -19,8 +19,8 @@
             </x-reveal>
 
             <x-reveal :delay="120">
-                <p class="eyebrow">{{ $category->eyebrow }}</p>
-                <h2 class="mt-3 text-4xl font-bold sm:text-5xl">{{ $category->heading }}</h2>
+                <p class="eyebrow">{{ $category->eyebrowText() }}</p>
+                <h2 class="mt-3 text-4xl font-bold sm:text-5xl">{{ $category->headingText() }}</h2>
                 <p class="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">{{ $category->intro }}</p>
 
                 <ul class="mt-8 grid gap-4 sm:grid-cols-3">

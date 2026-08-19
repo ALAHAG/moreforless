@@ -37,13 +37,19 @@ class AppServiceProvider extends ServiceProvider
         View::composer(
             ['components.site.header', 'components.site.footer'],
             function ($view) {
-                $categories = Category::ordered()->get(['slug', 'name']);
+                $categories = Category::inMenu()->ordered()->get([
+                    'slug', 'name', 'menu_colour', 'menu_highlight',
+                ]);
 
                 $view->with('navLinks', [
                     ['label' => 'Home', 'href' => route('home')],
                     ...$categories->map(fn (Category $category) => [
                         'label' => $category->name,
                         'href' => route('category', $category->slug),
+                        // Null unless the category has been given an accent.
+                        'style' => $category->menuStyle(),
+                        'text_style' => $category->menuTextStyle(),
+                        'highlight' => (bool) $category->menu_highlight && $category->menuStyle() !== null,
                     ])->all(),
                     ['label' => 'About', 'href' => route('home').'#about'],
                     ['label' => 'Contact', 'href' => route('home').'#contact'],

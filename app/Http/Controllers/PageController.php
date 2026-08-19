@@ -12,7 +12,8 @@ class PageController extends Controller
     {
         return view('pages.home', [
             'slides' => HeroSlide::published()->ordered()->get(),
-            'categories' => Category::ordered()->get(),
+            'categories' => Category::onHome()->ordered()->get(),
+            'featured' => Category::featured()->ordered()->get(),
         ]);
     }
 
@@ -20,7 +21,7 @@ class PageController extends Controller
     {
         return view('pages.category', [
             'category' => $category,
-            'products' => $category->publishedProducts()->get(),
+            'products' => $category->publishedProducts()->with('category')->get(),
         ]);
     }
 }

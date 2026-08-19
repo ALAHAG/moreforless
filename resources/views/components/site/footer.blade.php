@@ -19,8 +19,16 @@
                 <ul class="flex flex-wrap gap-x-6 gap-y-3">
                     @foreach ($quickLinks as $link)
                         <li>
+                            {{-- Colour carries through, but not the pill: the
+                                 footer is a plain list and a badge there reads
+                                 as clutter rather than emphasis. --}}
                             <a href="{{ $link['href'] }}"
-                               class="text-sm text-muted-foreground transition-colors hover:text-primary">
+                               @if (! empty($link['text_style'])) style="{{ $link['text_style'] }}" @endif
+                               @class([
+                                   'text-sm transition-colors',
+                                   'text-muted-foreground hover:text-primary' => empty($link['text_style']),
+                                   'font-semibold' => ! empty($link['text_style']),
+                               ])>
                                 {{ $link['label'] }}
                             </a>
                         </li>

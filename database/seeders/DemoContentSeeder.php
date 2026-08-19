@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -19,6 +20,63 @@ class DemoContentSeeder extends Seeder
     public function run(): void
     {
         $this->seedProducts();
+        $this->seedVariants();
+    }
+
+    /**
+     * Sizes and colours for the demo catalogue, plus one discounted product and
+     * one unavailable variant, so the badge and the disabled-option states can
+     * actually be seen rather than assumed.
+     */
+    private function seedVariants(): void
+    {
+        $sizes = ['S', 'M', 'L', 'XL'];
+        $colours = ['Navy', 'Black'];
+
+        foreach (Product::with('category')->get() as $product) {
+            // Kids sizing is by age, not S/M/L.
+            $productSizes = $product->category?->slug === 'kids'
+                ? ['2', '4', '6', '8']
+                : $sizes;
+
+            $order = 0;
+
+            foreach ($productSizes as $size) {
+                foreach ($colours as $colour) {
+                    $order++;
+
+                    ProductVariant::updateOrCreate(
+                        [
+                            'product_id' => $product->id,
+                            'size' => $size,
+                            'colour' => $colour,
+                        ],
+                        [
+                            'sku' => Str::upper(Str::substr($product->slug, 0, 6)).'-'.$size.'-'.Str::upper(Str::substr($colour, 0, 3)),
+                            // One combination deliberately out of stock.
+                            'is_available' => ! ($size === 'XL' && $colour === 'Black'),
+                            'sort_order' => $order,
+                        ]
+                    );
+                }
+            }
+        }
+
+        // One discounted product so the badge and struck-through price render.
+        // whereNull('gallery'): applied once, so re-seeding never overwrites a
+        // product an editor has since changed.
+        Product::where('slug', 'quilted-puffer-vest')->whereNull('gallery')->update([
+            'price' => 39.99,
+            'compare_at_price' => 49.99,
+            // A colour-grouped gallery, reusing existing site photography so
+            // the feature can be seen without real product shots. A null
+            // colour means the image shows whichever colour is selected.
+            'gallery' => [
+                ['colour' => null, 'images' => ['site/statement.jpg']],
+                ['colour' => 'Navy', 'images' => ['categories/cat-women.jpg']],
+                ['colour' => 'Black', 'images' => ['categories/cat-men.jpg', 'categories/cat-kids.jpg']],
+            ],
+        ]);
     }
 
     private function seedProducts(): void
@@ -58,7 +116,7 @@ class DemoContentSeeder extends Seeder
             }
 
             foreach ($products as $index => [$name, $price, $description]) {
-                Product::updateOrCreate(
+                Product::firstOrCreate(
                     ['slug' => Str::slug($name)],
                     [
                         'category_id' => $category->id,

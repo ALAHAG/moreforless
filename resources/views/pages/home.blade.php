@@ -36,11 +36,12 @@
     </x-slot:head>
 
     <x-site.hero :slides="$slides" />
+    <x-site.store-visit />
     <x-site.categories :categories="$categories" />
     <x-site.values />
     <x-site.statement />
 
-    @foreach ($categories as $category)
+    @foreach ($featured as $category)
         <x-site.clothing-section :category="$category" />
     @endforeach
 

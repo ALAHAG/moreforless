@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Categories\Schemas;
 
+use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TextInput;
@@ -9,6 +10,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Str;
 
 class CategoryForm
 {
@@ -21,33 +23,42 @@ class CategoryForm
                     ->schema([
                         TextInput::make('name')
                             ->required()
-                            ->maxLength(255),
+                            ->maxLength(255)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(function ($state, $set, string $operation) {
+                                if ($operation === 'create') {
+                                    $set('slug', Str::slug((string) $state));
+                                }
+                            }),
 
                         TextInput::make('slug')
                             ->required()
-                            ->disabled()
-                            ->dehydrated(false)
-                            ->helperText('Fixed — this is the page URL.'),
+                            ->maxLength(255)
+                            ->unique(ignoreRecord: true)
+                            ->alphaDash()
+                            // Editable while creating, fixed afterwards: it is
+                            // the public URL, and changing it 404s every link.
+                            ->disabled(fn (string $operation) => $operation !== 'create')
+                            ->dehydrated(fn (string $operation) => $operation === 'create')
+                            ->helperText(fn (string $operation) => $operation === 'create'
+                                ? 'The page address, e.g. "sale" becomes /sale.'
+                                : 'Fixed — this is the page URL.'),
 
                         TextInput::make('eyebrow')
                             ->label('Small label above the heading')
-                            ->required()
                             ->maxLength(255),
 
                         TextInput::make('heading')
                             ->label('Heading')
-                            ->required()
                             ->maxLength(255),
 
                         Textarea::make('intro')
                             ->rows(3)
-                            ->required()
                             ->columnSpanFull(),
 
                         Textarea::make('card_description')
                             ->label('Home page card text')
                             ->rows(2)
-                            ->required()
                             ->columnSpanFull(),
                     ])
                     ->columns(2),
@@ -89,6 +100,35 @@ class CategoryForm
                             ->reorderable()
                             ->defaultItems(0),
                     ]),
+
+                Section::make('Where it appears')
+                    ->description('A category always has its own page. These control where it is linked from.')
+                    ->schema([
+                        Toggle::make('show_in_menu')
+                            ->label('In the navigation menu')
+                            ->default(true),
+
+                        Toggle::make('show_on_home')
+                            ->label('As a card on the home page')
+                            ->helperText('The compact "Something for Everyone" grid.')
+                            ->default(true),
+
+                        Toggle::make('show_as_feature')
+                            ->label('As a full-width block on the home page')
+                            ->helperText('The large alternating sections. Best kept to a few — every one makes the home page longer.')
+                            ->default(false),
+
+                        ColorPicker::make('menu_colour')
+                            ->label('Menu accent colour')
+                            ->helperText('Leave blank for the normal menu styling. Useful for a campaign like "Sale".')
+                            ->rgba(false),
+
+                        Toggle::make('menu_highlight')
+                            ->label('Show it as a filled pill')
+                            ->helperText('Uses the accent as a background instead of text colour. The label switches to black or white automatically for readability.')
+                            ->default(false),
+                    ])
+                    ->columns(3),
 
                 Section::make('Layout')
                     ->schema([

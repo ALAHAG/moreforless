@@ -6,10 +6,12 @@ use App\Models\Setting;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Tabs;
@@ -171,6 +173,62 @@ class SiteContent extends Page
                                 ->columns(2)
                                 ->columnSpanFull()
                                 ->reorderable(),
+                        ])->columns(2),
+
+                        Tab::make('WhatsApp')->schema([
+                            Toggle::make($this->f('whatsapp.enabled'))
+                                ->label('Show the floating WhatsApp button')
+                                ->default(true)
+                                ->columnSpanFull(),
+
+                            TextInput::make($this->f('whatsapp.number'))
+                                ->label('WhatsApp number')
+                                ->tel()
+                                ->placeholder('+61 400 000 000')
+                                ->helperText('Include the country code. The button stays hidden until this is filled in.'),
+
+                            TextInput::make($this->f('whatsapp.label'))
+                                ->label('Button label')
+                                ->helperText('Read out by screen readers and shown on hover.'),
+
+                            Textarea::make($this->f('whatsapp.message'))
+                                ->label('Pre-filled message')
+                                ->rows(2)
+                                ->helperText('Text the chat opens with. Leave blank for an empty message.')
+                                ->columnSpanFull(),
+                        ])->columns(2),
+
+                        Tab::make('Store visit')->schema([
+                            Toggle::make($this->f('store.enabled'))
+                                ->label('Show the "visit us in store" band')
+                                ->default(true)
+                                ->columnSpanFull(),
+
+                            TextInput::make($this->f('store.eyebrow'))->label('Small label'),
+                            TextInput::make($this->f('store.heading'))->label('Heading'),
+                            Textarea::make($this->f('store.body'))->label('Text')->rows(3)->columnSpanFull(),
+                            TextInput::make($this->f('store.hours'))
+                                ->label('Opening hours')
+                                ->placeholder('Saturdays & Sundays, 7am – 2pm')
+                                ->helperText('Hidden when left blank.'),
+                            TextInput::make($this->f('store.cta_label'))->label('Button text'),
+                        ])
+                            ->columns(2),
+
+                        Tab::make('Shop')->schema([
+                            Radio::make($this->f('shop.discount_badge_format'))
+                                ->label('Discount badge')
+                                ->options([
+                                    'percent' => 'Percentage — "-25%"',
+                                    'amount' => 'Amount — "Save $10.00"',
+                                    'both' => 'Both — "-25% · Save $10.00"',
+                                ])
+                                ->helperText('A badge appears whenever a product has a "was" price higher than its price.')
+                                ->default('percent'),
+
+                            Toggle::make($this->f('shop.show_compare_at_price'))
+                                ->label('Show the original price struck through')
+                                ->default(true),
                         ])->columns(2),
 
                         Tab::make('SEO')->schema([

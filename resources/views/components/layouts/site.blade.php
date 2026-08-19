@@ -55,6 +55,7 @@
     </main>
 
     <x-site.footer />
+    <x-site.whatsapp-button />
     <x-site.toast />
 </body>
 </html>

@@ -1,3 +1,10 @@
+@php
+    // The floating WhatsApp button occupies the bottom-right corner, so lift the
+    // toast above it when it is actually showing. Same condition as the button
+    // itself: enabled AND a number present.
+    $whatsappVisible = setting('whatsapp.enabled', true) && filled(setting('whatsapp.number'));
+@endphp
+
 @if (session('status'))
     {{-- Replaces sonner from the React build: same role, no dependency. --}}
     <div x-data="{ show: true }"
@@ -11,7 +18,11 @@
          x-transition:leave-end="opacity-0 translate-y-3"
          role="status"
          aria-live="polite"
-         class="fixed bottom-5 right-5 z-[60] max-w-sm rounded-2xl border border-border bg-card p-5 shadow-lift">
+         @class([
+             'fixed right-5 z-[60] max-w-sm rounded-2xl border border-border bg-card p-5 shadow-lift',
+             'bottom-5' => ! $whatsappVisible,
+             'bottom-28' => $whatsappVisible,
+         ])>
         <div class="flex items-start gap-3">
             <x-lucide-circle-check class="mt-0.5 size-5 shrink-0 text-primary" stroke-width="1.5" />
             <div>

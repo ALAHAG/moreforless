@@ -1,5 +1,8 @@
 @props(['categories'])
 
+{{-- Nothing to show if every category is hidden from the home page. --}}
+@if ($categories->isNotEmpty())
+
 <section id="categories" class="py-20 sm:py-28">
     <div class="mx-auto max-w-7xl px-5 sm:px-8">
         <x-reveal class="max-w-2xl">
@@ -19,3 +22,4 @@
         </div>
     </div>
 </section>
+@endif

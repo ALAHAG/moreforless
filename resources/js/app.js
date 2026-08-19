@@ -147,4 +147,164 @@ Alpine.data('heroSlider', (count = 0, interval = 6000) => ({
     },
 }));
 
+/**
+ * Product detail: variant selection, gallery and lightbox in one component.
+ *
+ * They share the selected colour, so keeping them together avoids a second
+ * source of truth and cross-component events. Wholesale pricing is never in
+ * this data — that is rendered server-side for approved trade buyers only.
+ */
+Alpine.data('productDetail', (variants = [], images = []) => ({
+    variants,
+    images,
+    size: null,
+    colour: null,
+    index: 0,
+    lightbox: false,
+    touchStartX: null,
+    trigger: null,
+
+    init() {
+        // If an axis has only one option, choose it — nobody wants to click
+        // "One size" before seeing a price.
+        const sizes = this.axis('size');
+        const colours = this.axis('colour');
+
+        if (sizes.length === 1) this.size = sizes[0];
+        if (colours.length === 1) this.colour = colours[0];
+    },
+
+    axis(key) {
+        return [...new Set(this.variants.map((v) => v[key]).filter(Boolean))];
+    },
+
+    // ------------------------------------------------------------- variants
+
+    /** Selected only when every axis in use has a value and a variant matches. */
+    get selected() {
+        const needsSize = this.axis('size').length > 0;
+        const needsColour = this.axis('colour').length > 0;
+
+        if ((needsSize && !this.size) || (needsColour && !this.colour)) {
+            return null;
+        }
+
+        return this.variants.find(
+            (v) => (!needsSize || v.size === this.size) && (!needsColour || v.colour === this.colour)
+        ) ?? null;
+    },
+
+    get selectedPriceLabel() {
+        return this.selected?.priceLabel ?? null;
+    },
+
+    get selectedLabel() {
+        return [this.selected?.size, this.selected?.colour].filter(Boolean).join(' / ');
+    },
+
+    selectSize(value) {
+        this.size = this.size === value ? null : value;
+    },
+
+    selectColour(value) {
+        this.colour = this.colour === value ? null : value;
+        // Otherwise you could be looking at a navy photo with Black selected.
+        this.index = 0;
+    },
+
+    /** A size is offered only if it exists alongside the chosen colour. */
+    sizeAvailable(value) {
+        return this.variants.some((v) => v.size === value && (!this.colour || v.colour === this.colour));
+    },
+
+    colourAvailable(value) {
+        return this.variants.some((v) => v.colour === value && (!this.size || v.size === this.size));
+    },
+
+    // -------------------------------------------------------------- gallery
+
+    /**
+     * Images for the current colour, plus those that apply to every colour.
+     * With no colour chosen, all images show.
+     */
+    get visible() {
+        if (!this.colour) {
+            return this.images;
+        }
+
+        const matching = this.images.filter((i) => i.colour === this.colour || i.colour === null);
+
+        // A colour with no photos of its own falls back to the shared set
+        // rather than leaving an empty gallery.
+        return matching.length > 0 ? matching : this.images.filter((i) => i.colour === null);
+    },
+
+    get current() {
+        return this.visible[this.index] ?? this.visible[0] ?? null;
+    },
+
+    get hasGallery() {
+        return this.visible.length > 1;
+    },
+
+    goTo(i) {
+        const count = this.visible.length;
+        if (count === 0) return;
+        this.index = (i + count) % count;
+    },
+
+    next() {
+        this.goTo(this.index + 1);
+    },
+
+    prev() {
+        this.goTo(this.index - 1);
+    },
+
+    isCurrent(i) {
+        return this.index === i;
+    },
+
+    // ------------------------------------------------------------- lightbox
+
+    open(i = null) {
+        if (i !== null) this.goTo(i);
+
+        this.trigger = document.activeElement;
+        this.lightbox = true;
+
+        // Stop the page scrolling behind the overlay.
+        document.body.style.overflow = 'hidden';
+
+        this.$nextTick(() => this.$refs.close?.focus());
+    },
+
+    close() {
+        this.lightbox = false;
+        document.body.style.overflow = '';
+
+        // Return focus where it came from, so keyboard users are not dumped
+        // at the top of the document.
+        this.trigger?.focus?.();
+        this.trigger = null;
+    },
+
+    onTouchStart(event) {
+        this.touchStartX = event.changedTouches[0].screenX;
+    },
+
+    onTouchEnd(event) {
+        if (this.touchStartX === null) return;
+
+        const delta = event.changedTouches[0].screenX - this.touchStartX;
+
+        if (Math.abs(delta) > 50) {
+            delta < 0 ? this.next() : this.prev();
+        }
+
+        this.touchStartX = null;
+    },
+}));
+
+
 Alpine.start();

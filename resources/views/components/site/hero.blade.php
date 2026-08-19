@@ -7,7 +7,7 @@
     $hasMobileSlider = $mobileSlides->isNotEmpty();
 @endphp
 
-<section id="home" class="relative isolate w-full overflow-hidden bg-secondary pt-20">
+<section id="home" class="relative isolate w-full overflow-hidden bg-secondary pt-20 lg:pt-28">
 
     {{-- The page's single h1. It lives here rather than on a slide because the
          hero renders up to three variants (desktop slider, mobile slider,
