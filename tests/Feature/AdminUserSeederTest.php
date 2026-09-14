@@ -13,30 +13,9 @@ class AdminUserSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function tearDown(): void
-    {
-        $this->setPassword(null);
-
-        parent::tearDown();
-    }
-
-    /** env() reads all three, and a local .env may already have set one. */
-    private function setPassword(?string $password): void
-    {
-        foreach (['_ENV', '_SERVER'] as $global) {
-            if ($password === null) {
-                unset($GLOBALS[$global]['OWNER_ADMIN_PASSWORD']);
-            } else {
-                $GLOBALS[$global]['OWNER_ADMIN_PASSWORD'] = $password;
-            }
-        }
-
-        putenv($password === null ? 'OWNER_ADMIN_PASSWORD' : "OWNER_ADMIN_PASSWORD={$password}");
-    }
-
     public function test_it_creates_the_owner_as_a_verified_administrator(): void
     {
-        $this->setPassword('a-long-enough-password');
+        config(['site.owner_admin_password' => 'a-long-enough-password']);
 
         $this->seed(AdminUserSeeder::class);
 
@@ -48,7 +27,7 @@ class AdminUserSeederTest extends TestCase
 
     public function test_it_skips_without_a_usable_password(): void
     {
-        $this->setPassword('short');
+        config(['site.owner_admin_password' => 'short']);
 
         $this->seed(AdminUserSeeder::class);
 
@@ -57,7 +36,7 @@ class AdminUserSeederTest extends TestCase
 
     public function test_re_running_never_resets_a_changed_password(): void
     {
-        $this->setPassword('a-long-enough-password');
+        config(['site.owner_admin_password' => 'a-long-enough-password']);
         $this->seed(AdminUserSeeder::class);
 
         User::where('email', AdminUserSeeder::EMAIL)->firstOrFail()
@@ -68,5 +47,19 @@ class AdminUserSeederTest extends TestCase
         $user = User::where('email', AdminUserSeeder::EMAIL)->firstOrFail();
         $this->assertTrue(Hash::check('changed-in-the-admin', $user->password));
         $this->assertSame(UserRole::Admin, $user->role);
+    }
+
+    public function test_the_user_admin_command_resets_the_password_of_the_seeded_owner(): void
+    {
+        config(['site.owner_admin_password' => 'a-long-enough-password']);
+        $this->seed(AdminUserSeeder::class);
+
+        $this->artisan('user:admin', ['--email' => AdminUserSeeder::EMAIL, '--password' => 'Ala***Hag-example-99'])
+            ->assertSuccessful();
+
+        $this->assertTrue(Hash::check(
+            'Ala***Hag-example-99',
+            User::where('email', AdminUserSeeder::EMAIL)->value('password')
+        ));
     }
 }

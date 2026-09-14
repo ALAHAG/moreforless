@@ -50,4 +50,18 @@ return [
 
     'timezone' => env('SITE_TIMEZONE', 'Australia/Melbourne'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Owner admin password
+    |--------------------------------------------------------------------------
+    |
+    | Used by AdminUserSeeder when it first creates the owner's account. Read
+    | here rather than with env() in the seeder: once `php artisan optimize`
+    | has cached the config, .env is no longer loaded and env() outside a
+    | config file returns null — the seeder would silently create nothing.
+    |
+    */
+
+    'owner_admin_password' => env('OWNER_ADMIN_PASSWORD'),
+
 ];
