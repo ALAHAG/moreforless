@@ -37,6 +37,7 @@ class DatabaseSeeder extends Seeder
         $admin->forceFill(["email_verified_at" => now()])->save();
 
         $this->call([
+            AdminUserSeeder::class,
             SiteContentSeeder::class,
             CatalogueSeeder::class,
         ]);
