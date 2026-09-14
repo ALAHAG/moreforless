@@ -93,7 +93,7 @@ Change roles in **Settings → Users**, or in code via `UserRole::Admin|Editor|V
 ## Still to do
 
 1. **Upload a logo.** Site content → Brand. Without one the header, hero and footer show a text wordmark. The original logo could not be recovered from the Lovable project — its `*.asset.json` recorded only a host-relative path.
-2. **Replace the placeholder slides and products.** Seeded by `DemoContentSeeder` using existing site photography so the slider and grids could be tested. Delete that line from `DatabaseSeeder` once real content exists.
+2. **Delete any placeholder products.** The real range now ships in `CatalogueSeeder`. A site seeded before it may still carry the 18 placeholders from the old `DemoContentSeeder` (they reuse the category photos) — remove them under Products.
 3. **Replace the placeholder contact details.** `hello@moreforless.com.au`, `+61 3 9000 0000` and the three `yourhandle` social URLs are carried over from the original project and also feed the JSON-LD that Google reads. Site content → Contact and Social.
 
 ## Deploying to Laravel Cloud
@@ -163,10 +163,13 @@ Seed once, on the first deploy only:
 
 ```sh
 php artisan db:seed --class=SiteContentSeeder --force
+php artisan db:seed --class=CatalogueSeeder --force
 ```
 
-`DatabaseSeeder` also runs `DemoContentSeeder`, which inserts 18 placeholder
-products — call `SiteContentSeeder` directly unless you want those.
+`CatalogueSeeder` adds the product range and publishes its photos from
+`database/seed-media/products`. It needs the categories, so it runs after
+`SiteContentSeeder`. On a site that already has categories, the
+`add_first_product_catalogue` migration does this for you during `migrate`.
 
 ### 6. Optional: queue the contact mail
 

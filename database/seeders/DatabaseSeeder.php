@@ -38,8 +38,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             SiteContentSeeder::class,
-            // Placeholder products and slides — delete this line once real content exists.
-            DemoContentSeeder::class,
+            CatalogueSeeder::class,
         ]);
 
         Cache::forget(Setting::CACHE_KEY);
